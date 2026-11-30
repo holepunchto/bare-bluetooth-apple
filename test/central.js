@@ -285,6 +285,31 @@ test('connect and disconnect a retrieved peripheral', { skip: isCI, timeout: 300
   t.execution(() => connected.name)
 })
 
+test('methods throw after destroy', (t) => {
+  const central = new Central()
+
+  central.destroy()
+
+  t.exception(() => central.startScan(), /DESTROYED: Central is destroyed/)
+  t.exception(() => central.stopScan(), /DESTROYED/)
+  t.exception(() => central.retrievePeripherals([]), /DESTROYED/)
+  t.exception(() => central.retrieveConnectedPeripherals([]), /DESTROYED/)
+  t.execution(() => central.destroy())
+})
+
+test('argument checks run before the destroyed guard', (t) => {
+  const central = new Central()
+
+  t.exception.all(() => central.startScan('nope'), /serviceUUIDs must be an array/)
+  t.exception.all(() => central.retrievePeripherals('nope'), /ids must be an array/)
+  t.exception.all(
+    () => central.retrieveConnectedPeripherals(['not-a-uuid']),
+    /uuid must be a 128-bit/
+  )
+
+  central.destroy()
+})
+
 test('exports state constants', (t) => {
   t.is(Central.STATE_UNKNOWN, 0)
   t.is(Central.STATE_RESETTING, 1)

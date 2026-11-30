@@ -10,6 +10,44 @@ const SERVICE_UUID = '12345678-1234-1234-1234-123456789ABC'
 const CHAR_UUID = '87654321-4321-4321-4321-CBA987654321'
 const OTHER_SERVICE_UUID = 'ABCDEF01-1234-1234-1234-123456789ABC'
 
+test('methods throw after destroy', (t) => {
+  const manager = new PeripheralManager()
+
+  manager.destroy()
+
+  t.exception(
+    () => manager.addService(new Service('180D')),
+    /DESTROYED: PeripheralManager is destroyed/
+  )
+  t.exception(() => manager.startAdvertising(), /DESTROYED/)
+  t.exception(() => manager.stopAdvertising(), /DESTROYED/)
+  t.exception(() => manager.removeAllServices(), /DESTROYED/)
+  t.exception(() => manager.publishChannel(), /DESTROYED/)
+  t.execution(() => manager.destroy())
+})
+
+test('argument validation rejects bad inputs', (t) => {
+  const manager = new PeripheralManager()
+
+  t.exception.all(
+    () => manager.startAdvertising({ serviceUUIDs: 'nope' }),
+    /serviceUUIDs must be an array/
+  )
+  t.exception.all(
+    () => manager.startAdvertising({ serviceUUIDs: ['not-a-uuid'] }),
+    /uuid must be a 128-bit/
+  )
+  t.exception.all(
+    () => manager.startAdvertising({ serviceData: { 'not-a-uuid': new Uint8Array(1) } }),
+    /uuid must be a 128-bit/
+  )
+  t.exception.all(
+    () => manager.startAdvertising({ serviceData: { '180D': 'data' } }),
+    /data must be a Uint8Array/
+  )
+  t.exception.all(() => manager.unpublishChannel('nope'), /psm must be an integer/)
+})
+
 test('initial state is unknown', { skip: isCI }, (t) => {
   using manager = createManager()
   t.is(manager.state, 'unknown')
