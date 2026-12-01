@@ -1,6 +1,7 @@
 const test = require('brittle')
 
 require('./test/characteristic')
+require('./test/check')
 require('./test/central')
 require('./test/peripheral')
 require('./test/peripheral-manager')

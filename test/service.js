@@ -33,3 +33,17 @@ test('null characteristics defaults to empty array', (t) => {
   const svc = new Service('1234', null)
   t.alike(svc.characteristics, [])
 })
+
+test('rejects a uuid that is not full or short form', (t) => {
+  for (const uuid of [null, 180, 'not-a-uuid']) {
+    t.exception.all(() => new Service(uuid), /uuid must be a 128-bit or short 16-bit UUID string/)
+  }
+})
+
+test('rejects characteristics that is not an array', (t) => {
+  t.exception.all(() => new Service('1234', 'nope'), /characteristics must be an array/)
+})
+
+test('rejects a non-boolean primary option', (t) => {
+  t.exception.all(() => new Service('1234', [], { primary: 1 }), /primary must be a boolean/)
+})
