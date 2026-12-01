@@ -187,7 +187,10 @@ test('retrievePeripherals rejects a malformed id', { skip: isCI }, async (t) => 
   using central = new Central()
   await waitForPoweredOn(central)
 
-  t.exception(() => central.retrievePeripherals(['not-a-uuid']))
+  t.exception.all(
+    () => central.retrievePeripherals(['not-a-uuid']),
+    /id must be a 128-bit or short 16-bit UUID string/
+  )
 })
 
 test('retrievePeripherals finds nothing for an unknown id', { skip: isCI }, async (t) => {
