@@ -4,6 +4,7 @@
 #import <bare.h>
 #import <js.h>
 #import <jstl.h>
+#import <jstl/std.h>
 
 #import <CoreBluetooth/CoreBluetooth.h>
 #import <Foundation/Foundation.h>
