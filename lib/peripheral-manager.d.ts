@@ -96,11 +96,7 @@ declare class PeripheralManager extends EventEmitter<PeripheralManagerEventMap> 
    * every subscribed central.
    * @returns Whether the notification was sent to subscribed centrals successfully.
    */
-  updateValue(
-    characteristic: Characteristic,
-    data: Uint8Array,
-    centrals?: ArrayBuffer[] | null
-  ): boolean
+  updateValue(characteristic: Characteristic, data: Uint8Array, centrals?: ArrayBuffer[]): boolean
   /**
    * @param central - The central handle from the `'subscribe'` event.
    * @returns The most bytes a single notification to that central can carry.

@@ -51,6 +51,10 @@ test('argument validation rejects bad inputs', (t) => {
     () => manager.updateValue({}, new Uint8Array(1), 'nope'),
     /centrals must be an array/
   )
+  t.exception.all(
+    () => manager.updateValue({}, new Uint8Array(1), null),
+    /centrals must be an array/
+  )
 })
 
 test('initial state is unknown', { skip: isCI }, (t) => {
