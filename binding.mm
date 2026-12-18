@@ -1049,6 +1049,26 @@ bare_bluetooth_apple_peripheral_can_send_write_without_response(
   }
 }
 
+static uint32_t
+bare_bluetooth_apple_peripheral_maximum_write_value_length(
+  js_env_t *env,
+  js_receiver_t,
+  js_external_t<BareBluetoothApplePeripheral> handle,
+  bool with_response
+) {
+  @autoreleasepool {
+    BareBluetoothApplePeripheral *wrapper;
+    int err = js_get_value(env, handle, wrapper);
+    assert(err == 0);
+
+    CBCharacteristicWriteType type = with_response
+                                       ? CBCharacteristicWriteWithResponse
+                                       : CBCharacteristicWriteWithoutResponse;
+
+    return static_cast<uint32_t>([wrapper->peripheral maximumWriteValueLengthForType:type]);
+  }
+}
+
 static void
 bare_bluetooth_apple_peripheral_discover_services(
   js_env_t *env,
@@ -2452,6 +2472,21 @@ bare_bluetooth_apple_server_update_value(
   }
 }
 
+static uint32_t
+bare_bluetooth_apple_server_maximum_update_value_length(
+  js_env_t *env,
+  js_receiver_t,
+  js_external_t<CBCentral> central_handle
+) {
+  @autoreleasepool {
+    CBCentral *central;
+    int err = js_get_value(env, central_handle, central);
+    assert(err == 0);
+
+    return static_cast<uint32_t>(central.maximumUpdateValueLength);
+  }
+}
+
 static void
 bare_bluetooth_apple_server_publish_channel(
   js_env_t *env,
@@ -3831,6 +3866,7 @@ bare_bluetooth_apple_exports(js_env_t *env, js_value_t *exports) {
   V("peripheralId", bare_bluetooth_apple_peripheral_id)
   V("peripheralName", bare_bluetooth_apple_peripheral_name)
   V("peripheralCanSendWriteWithoutResponse", bare_bluetooth_apple_peripheral_can_send_write_without_response)
+  V("peripheralMaximumWriteValueLength", bare_bluetooth_apple_peripheral_maximum_write_value_length)
   V("peripheralDiscoverServices", bare_bluetooth_apple_peripheral_discover_services)
   V("peripheralDiscoverCharacteristics", bare_bluetooth_apple_peripheral_discover_characteristics)
   V("peripheralRead", bare_bluetooth_apple_peripheral_read)
@@ -3875,6 +3911,7 @@ bare_bluetooth_apple_exports(js_env_t *env, js_value_t *exports) {
   V("serverStopAdvertising", bare_bluetooth_apple_server_stop_advertising)
   V("serverRespondToRequest", bare_bluetooth_apple_server_respond_to_request)
   V("serverUpdateValue", bare_bluetooth_apple_server_update_value)
+  V("serverMaximumUpdateValueLength", bare_bluetooth_apple_server_maximum_update_value_length)
   V("serverRemoveAllServices", bare_bluetooth_apple_server_remove_all_services)
   V("serverDestroy", bare_bluetooth_apple_server_destroy)
   V("serverPublishChannel", bare_bluetooth_apple_server_publish_channel)

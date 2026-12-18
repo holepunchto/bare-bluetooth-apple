@@ -22,6 +22,7 @@ test('methods throw after destroy', (t) => {
   t.exception(() => manager.startAdvertising(), /DESTROYED/)
   t.exception(() => manager.stopAdvertising(), /DESTROYED/)
   t.exception(() => manager.removeAllServices(), /DESTROYED/)
+  t.exception(() => manager.maximumUpdateValueLength({}), /DESTROYED/)
   t.exception(() => manager.publishChannel(), /DESTROYED/)
   t.execution(() => manager.destroy())
 })

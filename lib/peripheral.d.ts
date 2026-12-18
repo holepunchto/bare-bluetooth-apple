@@ -94,6 +94,11 @@ export default class Peripheral extends EventEmitter<PeripheralEventMap> {
    */
   write(characteristic: Characteristic, data: Uint8Array, withResponse?: boolean): void
   /**
+   * @param withResponse - The write type to measure (default `true`).
+   * @returns The most bytes a single write of that type can carry.
+   */
+  maximumWriteValueLength(withResponse?: boolean): number
+  /**
    * @param characteristic - The characteristic to start receiving notifications for.
    */
   subscribe(characteristic: Characteristic): void
