@@ -174,6 +174,7 @@ struct bare_bluetooth_apple_l2cap_error_t {
   js_threadsafe_function_t *tsfn_notify_state;
   js_threadsafe_function_t *tsfn_channel_open;
   js_threadsafe_function_t *tsfn_name_change;
+  js_threadsafe_function_t *tsfn_ready_to_send_write_without_response;
 
   CBPeripheral *peripheral;
   dispatch_queue_t queue;
@@ -307,6 +308,11 @@ struct bare_bluetooth_apple_l2cap_error_t {
   assert(err == 0);
 }
 
+- (void)peripheralIsReadyToSendWriteWithoutResponse:(CBPeripheral *)p {
+  int err = js_call_threadsafe_function(tsfn_ready_to_send_write_without_response, NULL, js_threadsafe_function_nonblocking);
+  assert(err == 0);
+}
+
 - (void)peripheral:(CBPeripheral *)p
   didOpenL2CAPChannel:(CBL2CAPChannel *)l2capChannel
                 error:(NSError *)error {
@@ -380,6 +386,7 @@ using bare_bluetooth_apple_peripheral__on_notify_fn = js_function_t<void, js_rec
 using bare_bluetooth_apple_peripheral__on_notify_state_fn = js_function_t<void, js_receiver_t, js_object_t, std::string, bool, std::optional<std::string>>;
 using bare_bluetooth_apple_peripheral__on_channel_open_fn = js_function_t<void, js_receiver_t, js_object_t, std::optional<std::string>>;
 using bare_bluetooth_apple_peripheral__on_name_change_fn = js_function_t<void, js_receiver_t, std::optional<std::string>>;
+using bare_bluetooth_apple_peripheral__on_ready_to_send_write_without_response_fn = js_function_t<void, js_receiver_t>;
 
 static js_value_t *
 bare_bluetooth_apple__bridged_array(js_env_t *env, NSArray *items) {
@@ -752,6 +759,32 @@ bare_bluetooth_apple_peripheral__on_channel_open(
 }
 
 static void
+bare_bluetooth_apple_peripheral__on_ready_to_send_write_without_response(
+  js_env_t *env,
+  bare_bluetooth_apple_peripheral__on_ready_to_send_write_without_response_fn function,
+  bare_bluetooth_apple_peripheral_t *peripheral,
+  void *data
+) {
+  auto wrapper = peripheral->handle;
+  int err;
+
+  if (wrapper->destroyed) return;
+
+  js_handle_scope_t *scope;
+  err = js_open_handle_scope(env, &scope);
+  assert(err == 0);
+
+  js_value_t *receiver;
+  err = js_get_reference_value(env, wrapper->ctx, &receiver);
+  assert(err == 0);
+
+  js_call_function(env, function, js_receiver_t(receiver));
+
+  err = js_close_handle_scope(env, scope);
+  assert(err == 0);
+}
+
+static void
 bare_bluetooth_apple_peripheral__on_cleanup(uv_async_t *async) {
   auto wrapper = static_cast<BareBluetoothApplePeripheral *>(async->data);
 
@@ -779,6 +812,9 @@ bare_bluetooth_apple_peripheral__on_cleanup(uv_async_t *async) {
   assert(err == 0);
 
   err = js_release_threadsafe_function(wrapper->tsfn_name_change, js_threadsafe_function_release);
+  assert(err == 0);
+
+  err = js_release_threadsafe_function(wrapper->tsfn_ready_to_send_write_without_response, js_threadsafe_function_release);
   assert(err == 0);
 
   err = js_delete_reference(wrapper->env, wrapper->ctx);
@@ -837,7 +873,8 @@ bare_bluetooth_apple_peripheral_init(
   bare_bluetooth_apple_peripheral__on_notify_fn onNotify,
   bare_bluetooth_apple_peripheral__on_notify_state_fn onNotifyState,
   bare_bluetooth_apple_peripheral__on_channel_open_fn onChannelOpen,
-  bare_bluetooth_apple_peripheral__on_name_change_fn onNameChange
+  bare_bluetooth_apple_peripheral__on_name_change_fn onNameChange,
+  bare_bluetooth_apple_peripheral__on_ready_to_send_write_without_response_fn onReadyToSendWriteWithoutResponse
 ) {
   @autoreleasepool {
     int err;
@@ -920,6 +957,14 @@ bare_bluetooth_apple_peripheral_init(
       bare_bluetooth_apple_peripheral_name_change_t>(env, onNameChange, 0, 1, name_change_ctx, handle->tsfn_name_change);
     assert(err == 0);
 
+    auto *ready_to_send_write_without_response_ctx = new bare_bluetooth_apple_peripheral_t{(__bridge BareBluetoothApplePeripheral *) CFBridgingRetain(handle)};
+    err = js_create_threadsafe_function<
+      bare_bluetooth_apple_peripheral__on_ready_to_send_write_without_response,
+      bare_bluetooth_apple__on_finalize<bare_bluetooth_apple_peripheral_t>,
+      bare_bluetooth_apple_peripheral_t,
+      void>(env, onReadyToSendWriteWithoutResponse, 0, 1, ready_to_send_write_without_response_ctx, handle->tsfn_ready_to_send_write_without_response);
+    assert(err == 0);
+
     handle->peripheral.delegate = handle;
 
     uv_loop_t *loop;
@@ -986,6 +1031,21 @@ bare_bluetooth_apple_peripheral_name(
     } else {
       return std::nullopt;
     }
+  }
+}
+
+static bool
+bare_bluetooth_apple_peripheral_can_send_write_without_response(
+  js_env_t *env,
+  js_receiver_t,
+  js_external_t<BareBluetoothApplePeripheral> handle
+) {
+  @autoreleasepool {
+    BareBluetoothApplePeripheral *wrapper;
+    int err = js_get_value(env, handle, wrapper);
+    assert(err == 0);
+
+    return wrapper->peripheral.canSendWriteWithoutResponse;
   }
 }
 
@@ -3770,6 +3830,7 @@ bare_bluetooth_apple_exports(js_env_t *env, js_value_t *exports) {
   V("peripheralDestroy", bare_bluetooth_apple_peripheral_destroy)
   V("peripheralId", bare_bluetooth_apple_peripheral_id)
   V("peripheralName", bare_bluetooth_apple_peripheral_name)
+  V("peripheralCanSendWriteWithoutResponse", bare_bluetooth_apple_peripheral_can_send_write_without_response)
   V("peripheralDiscoverServices", bare_bluetooth_apple_peripheral_discover_services)
   V("peripheralDiscoverCharacteristics", bare_bluetooth_apple_peripheral_discover_characteristics)
   V("peripheralRead", bare_bluetooth_apple_peripheral_read)

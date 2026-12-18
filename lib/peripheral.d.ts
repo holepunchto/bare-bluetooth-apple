@@ -42,6 +42,8 @@ export interface PeripheralEventMap extends EventMap {
   notify: [characteristic: Characteristic | null, data: Uint8Array | null]
   notifyState: [characteristic: Characteristic | null, isNotifying: boolean]
   channelOpen: [channel: L2CAPChannel]
+  /** Emitted when a write without response can be sent again after one was refused. */
+  readyToSendWriteWithoutResponse: []
 }
 
 /** Bluetooth Peripheral - represents a connected or discovered peripheral device */
@@ -67,6 +69,9 @@ export default class Peripheral extends EventEmitter<PeripheralEventMap> {
 
   /** Whether the link is still up. Goes false on disconnect and on `destroy()`. */
   readonly connected: boolean
+
+  /** Whether a write without response can be sent now. */
+  readonly canSendWriteWithoutResponse: boolean
 
   /**
    * @param serviceUUIDs - The service UUIDs to discover; omit to discover all services.
