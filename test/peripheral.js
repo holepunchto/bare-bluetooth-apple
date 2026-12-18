@@ -167,6 +167,10 @@ test('read readable characteristics', { skip: isCI, timeout: 60000 }, async (t) 
   t.ok(readCount >= 0, 'enumerated all characteristics')
 })
 
+test('canSendWriteWithoutResponse', { skip: isCI }, (t) => {
+  t.ok(typeof peripheral.canSendWriteWithoutResponse === 'boolean')
+})
+
 test('maximumWriteValueLength', { skip: isCI }, (t) => {
   if (!peripheral.connected) return t.pass('peripheral disconnected, skipping')
 
