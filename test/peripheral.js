@@ -167,6 +167,17 @@ test('read readable characteristics', { skip: isCI, timeout: 60000 }, async (t) 
   t.ok(readCount >= 0, 'enumerated all characteristics')
 })
 
+test('maximumWriteValueLength', { skip: isCI }, (t) => {
+  if (!peripheral.connected) return t.pass('peripheral disconnected, skipping')
+
+  t.ok(peripheral.maximumWriteValueLength() > 0)
+  t.ok(peripheral.maximumWriteValueLength(false) > 0)
+  t.exception.all(
+    () => peripheral.maximumWriteValueLength('nope'),
+    /withResponse must be a boolean/
+  )
+})
+
 test('peripheral property constants', (t) => {
   t.is(Peripheral.PROPERTY_READ, 0x02)
   t.is(Peripheral.PROPERTY_WRITE_WITHOUT_RESPONSE, 0x04)
@@ -184,6 +195,7 @@ test('methods throw once the peripheral is destroyed', { skip: isCI }, (t) => {
   t.exception.all(() => peripheral.discoverCharacteristics({}), /NOT_CONNECTED/)
   t.exception.all(() => peripheral.read({}), /NOT_CONNECTED/)
   t.exception.all(() => peripheral.write({}, new Uint8Array([1])), /NOT_CONNECTED/)
+  t.exception.all(() => peripheral.maximumWriteValueLength(), /NOT_CONNECTED/)
   t.exception.all(() => peripheral.subscribe({}), /NOT_CONNECTED/)
   t.exception.all(() => peripheral.unsubscribe({}), /NOT_CONNECTED/)
   t.exception.all(() => peripheral.openL2CAPChannel(0x80), /NOT_CONNECTED/)
