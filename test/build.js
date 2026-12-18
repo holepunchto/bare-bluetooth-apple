@@ -1,6 +1,6 @@
 const path = require('path')
 
-module.exports = function build({ device }) {
+module.exports = function build() {
   let signing = {}
 
   try {
@@ -9,16 +9,13 @@ module.exports = function build({ device }) {
 
   const { identity, provisioningProfile } = signing
 
-  const options = {
+  const options = { infoPlist: path.join(__dirname, 'Info.plist') }
+
+  if (identity !== undefined) options.applicationIdentity = identity
+
+  return {
     identifier: 'to.holepunch.bare.bluetooth.test',
-    infoPlist: path.join(__dirname, 'Info.plist'),
-    sign: identity !== undefined,
-    identity
+    darwin: { ...options, sign: identity !== undefined },
+    ios: { ...options, sign: provisioningProfile !== undefined, provisioningProfile }
   }
-
-  if (device.platform === 'ios') {
-    return { ...options, sign: provisioningProfile !== undefined, provisioningProfile }
-  }
-
-  return options
 }
