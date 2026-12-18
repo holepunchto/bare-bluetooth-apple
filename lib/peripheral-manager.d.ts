@@ -102,6 +102,11 @@ declare class PeripheralManager extends EventEmitter<PeripheralManagerEventMap> 
     centrals?: ArrayBuffer[] | null
   ): boolean
   /**
+   * @param central - The central handle from the `'subscribe'` event.
+   * @returns The most bytes a single notification to that central can carry.
+   */
+  maximumUpdateValueLength(central: ArrayBuffer): number
+  /**
    * @param opts - Options for the L2CAP channel to publish.
    */
   publishChannel(opts?: ChannelOptions): void
