@@ -70,7 +70,7 @@ export default class Peripheral extends EventEmitter<PeripheralEventMap> {
   /** Whether the link is still up. Goes false on disconnect and on `destroy()`. */
   readonly connected: boolean
 
-  /** Whether a write without response can be sent now. */
+  /** Whether a write without response can be sent now. Goes false on `destroy()`. */
   readonly canSendWriteWithoutResponse: boolean
 
   /**
