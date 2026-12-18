@@ -2450,7 +2450,8 @@ bare_bluetooth_apple_server_update_value(
   js_receiver_t,
   js_external_t<BareBluetoothAppleServer> handle,
   js_external_t<CBMutableCharacteristic> char_handle,
-  js_uint8array_t data
+  js_uint8array_t data,
+  std::optional<std::vector<js_external_t<CBCentral>>> central_handles
 ) {
   @autoreleasepool {
     BareBluetoothAppleServer *server;
@@ -2468,7 +2469,19 @@ bare_bluetooth_apple_server_update_value(
 
     NSData *nsdata = [NSData dataWithBytes:buf length:len];
 
-    return [server->manager updateValue:nsdata forCharacteristic:characteristic onSubscribedCentrals:nil];
+    NSMutableArray<CBCentral *> *centrals = nil;
+
+    if (central_handles.has_value()) {
+      centrals = [NSMutableArray arrayWithCapacity:central_handles.value().size()];
+      for (auto central_handle : *central_handles) {
+        CBCentral *central;
+        err = js_get_value(env, central_handle, central);
+        assert(err == 0);
+        [centrals addObject:central];
+      }
+    }
+
+    return [server->manager updateValue:nsdata forCharacteristic:characteristic onSubscribedCentrals:centrals];
   }
 }
 
