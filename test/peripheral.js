@@ -203,6 +203,7 @@ test('methods throw once the peripheral is destroyed', { skip: isCI }, (t) => {
   t.exception.all(() => peripheral.subscribe({}), /NOT_CONNECTED/)
   t.exception.all(() => peripheral.unsubscribe({}), /NOT_CONNECTED/)
   t.exception.all(() => peripheral.openL2CAPChannel(0x80), /NOT_CONNECTED/)
+  t.is(peripheral.canSendWriteWithoutResponse, false)
 })
 
 test('double destroy does not crash', { skip: isCI }, (t) => {
