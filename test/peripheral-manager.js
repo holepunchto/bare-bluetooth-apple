@@ -184,6 +184,21 @@ test('addService with multiple characteristics', { skip: isCI }, async (t) => {
   t.is(uuid, service.uuid)
 })
 
+test('updateValue accepts omitted and empty centrals', { skip: isCI }, async (t) => {
+  using manager = createManager()
+  await waitForPoweredOn(manager)
+
+  const characteristic = new Characteristic(CHAR_UUID, { notify: true })
+
+  manager.addService(new Service(SERVICE_UUID, [characteristic]))
+  await waitForServiceAdd(manager)
+
+  const data = new Uint8Array([1, 2, 3])
+
+  t.is(typeof manager.updateValue(characteristic, data), 'boolean')
+  t.is(typeof manager.updateValue(characteristic, data, []), 'boolean')
+})
+
 test('startAdvertising and stopAdvertising do not throw', { skip: isCI }, async (t) => {
   using manager = createManager()
   await waitForPoweredOn(manager)
